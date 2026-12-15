@@ -14,14 +14,33 @@ Drive (the encrypted folder in the console, desktop app, and mobile app) is a di
 
 Use S3 for application data, backups, public files, and presigned links.
 
-Use Drive when a person wants a synced folder. Use Hub (https://raw.githubusercontent.com/thenervelab/hippius-hub/main/llms.txt) for models and container images.
+Use Drive when a person wants a synced folder. Use Hub (https://docs.hippius.com/registry — stock `huggingface_hub` against `https://hub.hippius.com`, or `docker` against `registry.hippius.com`) for models and container images.
+
+## Free allowance & public exposure
+
+- **After `$1` on any rail** (x402 USDC on Base, Bittensor SN75 Gamma, TAO, or hAlpha; `$5` min by card; `$5 -> $10` 30-day welcome match once per payer): **10 GiB private S3 included free every month** (then `$6/TiB-mo` pay as you go).
+- **OAuth sign-in at `$0`** (Google, GitHub, or Apple): **2 GiB private S3 included free**.
+- **Public buckets (`public_exposure_locked`)**: making a bucket public unlocks at `$5` in total real payments, or `7 days` after your first `$1` payment.
 
 ## How to get credentials
 
-1. Sign in at https://console.hippius.com (Google, GitHub, or Apple).
-2. Add credits on Billing if the account balance is empty. Paying is covered in https://docs.hippius.com/use/console/billing
-3. Open the S3 page and create a master token: https://console.hippius.com/dashboard/storage/s3
-4. Copy the access key and the secret. The secret is shown once.
+### Headless agent or terminal (no browser required)
+
+1. Install `hipc` (`pip install --upgrade hippius`, or connect MCP: `claude mcp add hippius -- uvx --from hippius hipc mcp`).
+2. Create or sign in with a local key: `hipc auth wallet --generate --phrase-file ~/.config/hippius/wallet.key --yes` (or Bittensor hotkey: `btcli --json service key create --netuid 75 -H <hotkey>`).
+3. Deposit `$1` via x402 USDC on Base (`hipc billing top-up --method x402 --amount 1` / `POST https://api.hippius.com/api/billing/x402/topup/?amount=1`) or `1.0` Gamma to unlock the 10 GiB monthly starter allowance.
+4. Mint an S3 master or bucket-scoped sub token (`hip_...`) and create a bucket:
+   ```bash
+   hipc s3 tokens create --kind master --name agent --secret-file ~/.config/hippius/s3.secret --yes
+   hipc s3 buckets create my-bucket --yes
+   hipc s3 buckets usage --all   # per-bucket daily GiB-hours & cost allocation
+   ```
+
+### Browser console (Google, GitHub, Apple, or access key)
+
+1. Sign in at https://console.hippius.com (OAuth sign-ins start with 2 GiB private S3 at `$0`; add `$1` crypto or `$5` by card on Billing for 10 GiB + PAYG: https://docs.hippius.com/use/console/billing).
+2. Open the S3 page and create a master token: https://console.hippius.com/dashboard/storage/s3
+3. Copy the access key (`hip_...`) and the secret. The secret is shown once.
 
 Hand an application a sub token scoped to the buckets it needs, not the master token. The console guide is https://docs.hippius.com/use/console/s3
 
